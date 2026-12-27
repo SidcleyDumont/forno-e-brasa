@@ -14,10 +14,24 @@ document.title = C.nome + " | Pizza e hambúrguer";
 Object.entries(C.cores).forEach(([k, v]) => document.documentElement.style.setProperty("--" + k, v));
 $("#ano").textContent = new Date().getFullYear();
 if (!C.siteModelo) $$(".modelo").forEach(e => e.remove());
-const hora = +new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "America/Fortaleza" }).format(new Date()) % 24;
-const aberto = hora >= C.abre && hora < C.fecha;
-$(".aberto").textContent = aberto ? "Aberto agora" : `Fechado agora. Abre às ${C.abre}h`;
-$("#c-fechado").textContent = aberto ? "" : `A casa está fechada agora. Você pode enviar o pedido, e ele será confirmado a partir das ${C.abre}h.`;
+function mostraHorario() {
+  const hora = +new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "America/Fortaleza" }).format(new Date()) % 24;
+  const aberto = C.abre < C.fecha ? hora >= C.abre && hora < C.fecha : hora >= C.abre || hora < C.fecha; // também vale para quem fecha depois da meia-noite
+  $(".aberto").textContent = aberto ? "Aberto agora" : `Fechado agora. Abre às ${C.abre}h`;
+  $("#c-fechado").textContent = aberto ? "" : `A casa está fechada agora. Você pode enviar o pedido, e ele será confirmado a partir das ${C.abre}h.`;
+}
+mostraHorario();
+document.addEventListener("visibilitychange", mostraHorario);
+
+/* dados para o Google: só em site de cliente real, para não publicar endereço fictício */
+if (!C.siteModelo) {
+  const [cidade, uf] = C.cidade.split(","), s = document.createElement("script"), h = n => String(n % 24).padStart(2, "0") + ":00";
+  s.type = "application/ld+json";
+  s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Restaurant", name: C.nome, url: location.origin + "/", image: location.origin + "/img/compartilhar.jpg", telephone: "+" + C.whatsapp, servesCuisine: ["Pizza", "Hambúrguer"], menu: location.origin + "/#cardapio",
+    address: { "@type": "PostalAddress", streetAddress: C.endereco, addressLocality: cidade.trim(), addressRegion: (uf || "").trim(), addressCountry: "BR" },
+    openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: h(C.abre), closes: h(C.fecha) } });
+  document.head.append(s);
+}
 
 /* ---------- cardápio ---------- */
 const itens = {};
@@ -81,7 +95,9 @@ marca(); botaoPausa();
 /* ---------- carrinho ---------- */
 const CHAVE = "carrinho-" + C.whatsapp;
 let carr = [];
-try { carr = (JSON.parse(localStorage.getItem(CHAVE)) || []).filter(l => itens[l.id]); } catch (e) {}
+// pedido guardado: descarta o que não existe mais no cardápio
+const valida = l => { const i = l && itens[l.id]; return i && Number.isInteger(l.q) && l.q > 0 && l.q <= 50 && (i.tamanhos ? i.tamanhos.some(t => t[0] === l.tam) : !l.tam); };
+try { carr = (JSON.parse(localStorage.getItem(CHAVE)) || []).filter(valida).map(l => ({ id: l.id, tam: l.tam || "", obs: String(l.obs || "").slice(0, 120), q: l.q })); } catch (e) {}
 const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(carr)); } catch (e) {} };
 const valor = l => { const i = itens[l.id]; return i.tamanhos ? (i.tamanhos.find(t => t[0] === l.tam) || i.tamanhos[0])[1] : i.preco; };
 const nomeLinha = l => itens[l.id].nome + (l.tam ? " " + l.tam : "");
@@ -124,7 +140,7 @@ enviar.onclick = e => {
   if (semNome || semEnd) { e.preventDefault(); campo(semNome ? "nome" : "endereco").focus(); return; }
   enviar.href = zap(mensagem());
 };
-$$("[data-abre-carrinho]").forEach(b => b.onclick = () => { fechaMenu(); pinta(); dCarr.showModal(); dCarr.scrollTop = 0; });
+$$("[data-abre-carrinho]").forEach(b => b.onclick = () => { fechaMenu(); mostraHorario(); pinta(); dCarr.showModal(); dCarr.scrollTop = 0; });
 $("[data-fecha]").onclick = () => dCarr.close();
 $("#c-ir").onclick = () => { dCarr.close(); $("#cardapio").scrollIntoView(); };
 

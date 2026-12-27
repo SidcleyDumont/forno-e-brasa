@@ -122,6 +122,8 @@ h1 span:nth-of-type(1){animation-delay:.25s}h1 span:nth-of-type(2){animation-del
 .abas::-webkit-scrollbar{display:none}
 .abas button{flex:1 0 auto;font-weight:800;font-size:1.55rem;line-height:1;min-height:56px;padding:4px 9px 0;color:var(--fumaca);border-bottom:5px solid #0000}
 .abas [aria-selected=true]{color:#fff;border-color:var(--brasa)}
+@media(max-width:379px){.abas button{font-size:1.4rem;padding-inline:7px}.abas{padding-inline:calc(var(--lado) - 7px)}}
+@media(max-width:339px){.abas button{font-size:1.2rem;padding-inline:6px}}
 @media(min-width:700px){.abas button{flex:0 0 auto;padding-inline:20px;font-size:1.9rem}}
 .painel{padding:6px var(--lado) 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));column-gap:44px}
 .item{display:grid;grid-template-columns:1fr 124px;gap:4px 16px;padding:22px 0;border-bottom:1px solid var(--tijolo2);align-content:start}
@@ -231,6 +233,9 @@ fieldset input:focus-visible+span{outline:3px solid var(--queijo);outline-offset
 .campo input{display:block;width:100%;height:54px;margin-top:6px;background:#000;border:2px solid #6b4a3c;border-radius:6px;padding:0 14px;font-size:1.0625rem;font-weight:400}
 .campo input::placeholder{color:#b39a8d}
 .campo input[aria-invalid=true]{border-color:var(--queijo)}
+.sem-js{padding:20px var(--lado)}
+.campo input{scroll-margin:70px 0}
+.campo small:not(:empty){margin-top:8px}
 .campo small{display:block;color:var(--queijo);font-size:.95rem}
 .acao{display:flex;gap:12px}
 .acao .bt{flex:1;padding-inline:10px}
