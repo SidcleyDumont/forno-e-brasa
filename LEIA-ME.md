@@ -10,7 +10,7 @@ Abra `site/config.js`. É o único arquivo de dados:
 - `depoimentos` e `nota`: use só avaliações reais do cliente
 - `siteModelo: false` tira os avisos de demonstração
 
-Também em `site/index.html`: troque o `<title>`, a descrição e as linhas `og:` no topo, e apague a linha `noindex`, que hoje esconde o modelo do Google. Com `siteModelo: false`, os dados do restaurante para o Google (Schema.org) entram sozinhos. Troque também `img/compartilhar.jpg` e os `img/icone-*.png`.
+Também em `site/index.html`: troque o `<title>`, a descrição, o endereço do site (`canonical`, `og:url` e `og:image`) e as outras linhas `og:` no topo, e apague a linha `noindex`, que hoje esconde o modelo do Google. Com `siteModelo: false`, os dados do restaurante para o Google (Schema.org) entram sozinhos. Troque também `img/compartilhar.jpg` e os `img/icone-*.png`.
 
 ## Trocar fotos e filme
 Fotos ficam em `site/img`. Pode usar .jpg, .webp ou .avif, basta escrever o nome no config.js.
