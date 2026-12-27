@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forno & Brasa | Pizza e hambúrguer</title>
+<meta name="description" content="Pizza no forno a lenha e hambúrguer na brasa. Monte seu pedido e envie pelo WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fontes/titulo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="f/p01.avif" as="image">
+<link rel="preload" href="f/h01.avif" as="image" media="(min-width:800px) and (orientation:landscape)">
+<script>/* quem desligou as animações no aparelho vê a página parada, a menos que toque em "Ativar movimento" */
+(function(){var m=0;try{m=localStorage.getItem("movimento")}catch(e){}if(matchMedia("(prefers-reduced-motion: reduce)").matches&&m!=="1")document.documentElement.className="calmo"})()</script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#cardapio">Ir para o cardápio</a>
+
+<header id="topo">
+  <a class="marca" href="#inicio" data-c="nome">Forno & Brasa</a>
+  <nav id="menu" aria-label="Principal">
+    <a href="#inicio">Início</a>
+    <a href="#cardapio">Cardápio</a>
+    <a href="#ambiente">Ambiente</a>
+    <a href="#depoimentos">Depoimentos</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <button class="b-carrinho" data-abre-carrinho aria-label="Abrir carrinho">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.4l2.2 11h10.2L20 7.5H6.3M9 19.5h.01M16.500 19.5h.01"/></svg>
+    <span class="qtd" hidden>0</span><span class="tot" hidden></span>
+  </button>
+  <button class="b-menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+</header>
+
+<main>
+<section id="inicio" class="filme" aria-label="Abertura">
+  <div class="tela">
+    <canvas id="quadro" role="img" aria-label="Pizza saindo do forno a lenha e hambúrguer sendo montado na brasa"></canvas>
+    <div class="sombra" aria-hidden="true"></div>
+    <canvas id="faiscas" aria-hidden="true"></canvas>
+    <div class="cena capa" data-de="0" data-ate=".1">
+      <h1><span>Pizza e</span> <span>hambúrguer</span><br class="q"> <span>que dá água</span> <span>na boca</span></h1>
+      <div class="pe">
+        <p>Forno a lenha, ingredientes frescos e entrega na sua porta.</p>
+        <div class="botoes">
+          <a class="bt bt-brasa" href="#cardapio">VER O CARDÁPIO</a>
+          <a class="bt bt-zap" data-zap target="_blank" rel="noopener">PEDIR NO WHATSAPP</a>
+        </div>
+        <button class="mover" type="button" hidden>Ativar movimento</button>
+      </div>
+    </div>
+    <div class="cena legenda da-pizza" data-de=".16" data-ate=".3" data-pc=".17,.38"><h2>Fogo de lenha</h2><p>Massa aberta na mão, assada a poucos palmos da chama.</p></div>
+    <div class="cena legenda da-pizza" data-de=".36" data-ate=".49" data-pc=".5,1.1"><h2>Queijo que estica</h2><p>Sai do forno direto para a caixa. Chega puxando fio.</p></div>
+    <div class="cena legenda do-burger" data-de=".56" data-ate=".73" data-pc=".17,.38"><h2>Carne na brasa</h2><p>O cheddar derrete ali mesmo, em cima do fogo.</p></div>
+    <div class="cena legenda do-burger" data-de=".79" data-ate="1.1" data-pc=".5,1.1"><h2>Montado na hora</h2><p>Você pede, a gente monta.</p><a class="bt bt-brasa" href="#cardapio">VER O CARDÁPIO</a></div>
+  </div>
+</section>
+
+<section id="destaques" class="destaques" aria-labelledby="t-dest">
+  <div class="cab"><h2 id="t-dest">Os quatro que mais saem</h2></div>
+  <div class="trilho" tabindex="0" role="group" aria-label="Destaques da casa"></div>
+  <div class="controle"><div class="pontos"></div><button class="pausa" aria-pressed="false">Pausar</button></div>
+</section>
+
+<section id="cardapio" class="cardapio" aria-labelledby="t-card">
+  <h2 id="t-card">Cardápio</h2>
+  <div class="abas" role="tablist" aria-label="Categorias"></div>
+  <div id="paineis"></div>
+</section>
+
+<section id="como" class="como" aria-labelledby="t-como">
+  <h2 id="t-como">Do seu celular até a mesa</h2>
+  <ol>
+    <li><img src="img/pizza-calabresa.avif" alt="" loading="lazy" width="800" height="800"><h3>Monte seu pedido</h3><p>Escolha no cardápio, com tamanho e observação.</p></li>
+    <li><span class="balao" aria-hidden="true"><b>1x Pizza Calabresa grande</b>sem cebola<br><b>1x Refrigerante 2 litros</b><em>Pagamento: Pix</em></span><h3>Envie pelo WhatsApp</h3><p>O pedido já vai escrito. A casa confirma com você.</p></li>
+    <li><img src="img/burger-cebola.avif" alt="" loading="lazy" width="800" height="800"><h3>Receba ou retire</h3><p>Em casa ou no balcão, como for melhor.</p></li>
+  </ol>
+  <dl class="prazos">
+    <div><dt>Entrega</dt><dd data-c="tempoEntrega"></dd></div>
+    <div><dt>Retirada no balcão</dt><dd data-c="tempoRetirada"></dd></div>
+    <div><dt>Onde entregamos</dt><dd data-c="areaEntrega"></dd></div>
+  </dl>
+</section>
+
+<section id="ambiente" class="ambiente" aria-label="O ambiente">
+  <div class="lugar"><img src="img/ambiente-salao.avif" alt="Salão com paredes de tijolo e mesas de madeira" loading="lazy"><div><h2>A mesa está posta</h2><p>Luz baixa, tijolo aparente e lugar para a família inteira.</p></div></div>
+  <div class="lugar"><picture><source media="(min-width:600px)" srcset="img/ambiente-pizza-forno.avif"><img class="f-pizza" src="img/ambiente-pizza-forno-cel.avif" alt="Pizza inteira saindo do forno a lenha sobre uma pá de metal" loading="lazy"></picture><div><h2>Feita à mão</h2><p>Cada pizza começa quando você pede.</p></div></div>
+  <div class="lugar"><picture><source media="(min-width:600px)" srcset="img/ambiente-fogo.avif"><img class="f-fogo" src="img/ambiente-fogo-cel.avif" alt="Pizzaiolo retirando uma pizza do forno a lenha aceso com uma pá de madeira" loading="lazy"></picture><div><h2>O fogo não apaga</h2><p>O forno acende antes de a casa abrir e fica aceso até a última pizza.</p></div></div>
+</section>
+
+<section id="depoimentos" class="depoimentos" aria-labelledby="t-dep">
+  <div class="nota"><h2 id="t-dep"><span data-c="nota">4,9</span> de 5</h2><div class="estrelas" role="img" aria-label="Quase cinco estrelas"></div><p>na opinião de quem já pediu</p></div>
+  <div class="falas"></div>
+  <p class="aviso modelo">Nota e depoimentos de exemplo, criados para este site modelo.</p>
+</section>
+
+<section id="contato" class="contato" aria-labelledby="t-cont">
+  <div>
+    <h2 id="t-cont">Venha comer com a gente</h2>
+    <p class="aberto"></p>
+    <address><span data-c="endereco"></span><br><span data-c="cidade"></span></address>
+    <p class="hora" data-c="horarioTexto"></p>
+    <p><a class="fone" data-tel data-c="telefone"></a></p>
+  </div>
+  <a class="bt bt-branco" data-mapa target="_blank" rel="noopener">COMO CHEGAR</a>
+</section>
+
+<section class="final" aria-labelledby="t-fim">
+  <picture><source media="(min-width:800px)" srcset="img/final-pc.avif"><img src="img/final-cel.avif" alt="Fatia de pizza e hambúrguer lado a lado" loading="lazy"></picture>
+  <div><h2 id="t-fim">A fome não espera. Peça agora.</h2><a class="bt bt-zap gr" data-zap target="_blank" rel="noopener">PEDIR NO WHATSAPP</a></div>
+</section>
+</main>
+
+<footer>
+  <strong data-c="nome"></strong>
+  <p><span data-c="endereco"></span>, <span data-c="cidade"></span><br><span data-c="horarioTexto"></span><br><a data-tel data-c="telefone"></a><br>Instagram <span data-c="instagram"></span></p>
+  <p class="aviso modelo">Este é um site modelo de demonstração. Nome, endereço, preços, nota e depoimentos são fictícios, e as imagens são ilustrativas.</p>
+  <p class="aviso">© <span id="ano">2026</span> <span data-c="nome"></span>. Todos os direitos reservados.</p>
+</footer>
+
+<div class="doca" id="doca">
+  <a class="d-card" href="#cardapio">Ver o cardápio</a>
+  <button class="d-carr" data-abre-carrinho hidden><span></span><b></b></button>
+  <a class="d-zap" data-zap target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.7-1.300.1-.2 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.9.9-.9 2.200-.1 3.500a11 11 0 0 0 4.300 3.900c1.600.7 2.200.7 3 .6.5-.1 1.500-.6 1.700-1.200.2-.6.2-1.100.1-1.200l-.2-.1Z"/></svg></a>
+</div>
+
+<dialog id="d-item" aria-labelledby="i-nome">
+  <form method="dialog" class="folha">
+    <button class="x" value="nao" aria-label="Fechar">×</button>
+    <img id="i-foto" alt=""><h2 id="i-nome"></h2><p id="i-texto"></p>
+    <fieldset id="i-tam"><legend>Tamanho</legend><div></div></fieldset>
+    <label class="campo">Observação (opcional)<input id="i-obs" maxlength="120" placeholder="Ex.: sem cebola" autocomplete="off"></label>
+    <div class="acao"><div class="passo"><button type="button" data-q="-1" aria-label="Diminuir">−</button><output id="i-qtd">1</output><button type="button" data-q="1" aria-label="Aumentar">+</button></div>
+    <button class="bt bt-brasa" id="i-ok" type="button"></button></div>
+  </form>
+</dialog>
+
+<dialog id="d-carr" aria-labelledby="c-tit">
+  <div class="folha">
+    <button class="x" type="button" data-fecha aria-label="Fechar carrinho">×</button>
+    <h2 id="c-tit">Seu pedido</h2>
+    <div id="c-vazio"><p>Seu carrinho está vazio. Escolha uma pizza ou um hambúrguer para começar.</p><button class="bt bt-brasa" type="button" id="c-ir">VER O CARDÁPIO</button></div>
+    <form id="c-form" novalidate>
+      <ul id="c-itens"></ul>
+      <fieldset class="dupla"><legend>Como você quer receber?</legend>
+        <label><input type="radio" name="modo" value="entrega" checked><span>Entrega</span></label>
+        <label><input type="radio" name="modo" value="retirada"><span>Retirar no balcão</span></label></fieldset>
+      <label class="campo">Seu nome<input name="nome" autocomplete="name" maxlength="60" aria-describedby="e-nome"><small id="e-nome" role="alert"></small></label>
+      <label class="campo" id="l-end">Endereço de entrega<input name="endereco" autocomplete="street-address" maxlength="140" placeholder="Rua, número e bairro" aria-describedby="e-end"><small id="e-end" role="alert"></small></label>
+      <fieldset class="tripla"><legend>Forma de pagamento</legend>
+        <label><input type="radio" name="pag" value="Pix" checked><span>Pix</span></label>
+        <label><input type="radio" name="pag" value="Cartão"><span>Cartão</span></label>
+        <label><input type="radio" name="pag" value="Dinheiro"><span>Dinheiro</span></label></fieldset>
+      <dl id="c-soma"></dl>
+      <p id="c-fechado"></p>
+      <a class="bt bt-zap gr" id="c-enviar" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
+      <p class="aviso">O WhatsApp abre com o pedido escrito. Ele só é enviado quando você tocar em enviar por lá. Seu nome e endereço vão apenas nessa mensagem, e este site não os guarda.</p>
+    </form>
+  </div>
+</dialog>
+<div id="aviso-add" role="status"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

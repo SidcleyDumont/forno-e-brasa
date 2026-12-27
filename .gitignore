@@ -1,0 +1,9 @@
+# material bruto e originais ficam só no computador
+fonte/
+videos-originais/
+PROMPT-ORIGINAL.md
+site.zip
+node_modules/
+testes/saida/
+.vercel/
+.env*
