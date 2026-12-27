@@ -3,16 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Forno & Brasa | Pizza e hambúrguer</title>
+<title>Forno &amp; Brasa | Pizza e hambúrguer</title>
 <meta name="description" content="Pizza no forno a lenha e hambúrguer na brasa. Monte seu pedido e envie pelo WhatsApp.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Forno &amp; Brasa | Pizza e hambúrguer">
+<meta property="og:description" content="Pizza no forno a lenha e hambúrguer na brasa. Monte seu pedido e envie pelo WhatsApp.">
+<meta property="og:image" content="img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pizza saindo do forno a lenha">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icone-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="img/icone-180.png">
 <link rel="preload" href="fontes/titulo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/texto.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="f/p01.avif" as="image">
 <link rel="preload" href="f/h01.avif" as="image" media="(min-width:800px) and (orientation:landscape)">
 <script>/* quem desligou as animações no aparelho vê a página parada, a menos que toque em "Ativar movimento" */
 (function(){var m=0;try{m=localStorage.getItem("movimento")}catch(e){}if(matchMedia("(prefers-reduced-motion: reduce)").matches&&m!=="1")document.documentElement.className="calmo"})()</script>
 <link rel="stylesheet" href="estilo.css">
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
 <a class="pular" href="#cardapio">Ir para o cardápio</a>
@@ -67,6 +81,7 @@
   <h2 id="t-card">Cardápio</h2>
   <div class="abas" role="tablist" aria-label="Categorias"></div>
   <div id="paineis"></div>
+  <noscript><p class="sem-js">Para ver o cardápio e montar o pedido, ative o JavaScript do navegador.</p></noscript>
 </section>
 
 <section id="como" class="como" aria-labelledby="t-como">
@@ -84,9 +99,9 @@
 </section>
 
 <section id="ambiente" class="ambiente" aria-label="O ambiente">
-  <div class="lugar"><img src="img/ambiente-salao.avif" alt="Salão com paredes de tijolo e mesas de madeira" loading="lazy"><div><h2>A mesa está posta</h2><p>Luz baixa, tijolo aparente e lugar para a família inteira.</p></div></div>
-  <div class="lugar"><picture><source media="(min-width:600px)" srcset="img/ambiente-pizza-forno.avif"><img class="f-pizza" src="img/ambiente-pizza-forno-cel.avif" alt="Pizza inteira saindo do forno a lenha sobre uma pá de metal" loading="lazy"></picture><div><h2>Feita à mão</h2><p>Cada pizza começa quando você pede.</p></div></div>
-  <div class="lugar"><picture><source media="(min-width:600px)" srcset="img/ambiente-fogo.avif"><img class="f-fogo" src="img/ambiente-fogo-cel.avif" alt="Pizzaiolo retirando uma pizza do forno a lenha aceso com uma pá de madeira" loading="lazy"></picture><div><h2>O fogo não apaga</h2><p>O forno acende antes de a casa abrir e fica aceso até a última pizza.</p></div></div>
+  <div class="lugar"><img width="695" height="992" src="img/ambiente-salao.avif" alt="Salão com paredes de tijolo e mesas de madeira" loading="lazy"><div><h2>A mesa está posta</h2><p>Luz baixa, tijolo aparente e lugar para a família inteira.</p></div></div>
+  <div class="lugar"><picture><source media="(min-width:600px)" srcset="img/ambiente-pizza-forno.avif"><img width="780" height="1688" class="f-pizza" src="img/ambiente-pizza-forno-cel.avif" alt="Pizza inteira saindo do forno a lenha sobre uma pá de metal" loading="lazy"></picture><div><h2>Feita à mão</h2><p>Cada pizza começa quando você pede.</p></div></div>
+  <div class="lugar"><picture><source media="(min-width:600px)" srcset="img/ambiente-fogo.avif"><img width="780" height="1688" class="f-fogo" src="img/ambiente-fogo-cel.avif" alt="Pizzaiolo retirando uma pizza do forno a lenha aceso com uma pá de madeira" loading="lazy"></picture><div><h2>O fogo não apaga</h2><p>O forno acende antes de a casa abrir e fica aceso até a última pizza.</p></div></div>
 </section>
 
 <section id="depoimentos" class="depoimentos" aria-labelledby="t-dep">
@@ -107,7 +122,7 @@
 </section>
 
 <section class="final" aria-labelledby="t-fim">
-  <picture><source media="(min-width:800px)" srcset="img/final-pc.avif"><img src="img/final-cel.avif" alt="Fatia de pizza e hambúrguer lado a lado" loading="lazy"></picture>
+  <picture><source media="(min-width:800px)" srcset="img/final-pc.avif"><img width="900" height="1900" src="img/final-cel.avif" alt="Fatia de pizza e hambúrguer lado a lado" loading="lazy"></picture>
   <div><h2 id="t-fim">A fome não espera. Peça agora.</h2><a class="bt bt-zap gr" data-zap target="_blank" rel="noopener">PEDIR NO WHATSAPP</a></div>
 </section>
 </main>
@@ -119,11 +134,11 @@
   <p class="aviso">© <span id="ano">2026</span> <span data-c="nome"></span>. Todos os direitos reservados.</p>
 </footer>
 
-<div class="doca" id="doca">
+<aside class="doca" id="doca" aria-label="Atalhos do pedido">
   <a class="d-card" href="#cardapio">Ver o cardápio</a>
   <button class="d-carr" data-abre-carrinho hidden><span></span><b></b></button>
   <a class="d-zap" data-zap target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.7-1.300.1-.2 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.9.9-.9 2.200-.1 3.500a11 11 0 0 0 4.300 3.900c1.600.7 2.200.7 3 .6.5-.1 1.500-.6 1.700-1.200.2-.6.2-1.100.1-1.200l-.2-.1Z"/></svg></a>
-</div>
+</aside>
 
 <dialog id="d-item" aria-labelledby="i-nome">
   <form method="dialog" class="folha">
@@ -161,7 +176,5 @@
 </dialog>
 <div id="aviso-add" role="status"></div>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
 </body>
 </html>
