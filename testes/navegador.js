@@ -1,0 +1,89 @@
+// Usa o site como um cliente, no Chrome. Nenhuma mensagem é enviada.
+// Uso: node testes/navegador.js [endereço]   (sem endereço, testa a pasta site)
+const { chromium } = require("playwright-core"), fs = require("fs"), path = require("path"), vm = require("vm");
+const { servir, RAIZ } = require("./servidor");
+const janela = {}; vm.runInNewContext(fs.readFileSync(path.join(RAIZ, "config.js"), "utf8"), { window: janela });
+const CASA = janela.CASA, real = v => "R$ " + v.toFixed(2).replace(".", ",");
+const item = id => CASA.cardapio.flatMap(g => g.itens).find(i => i.id === id);
+const TELAS = { "1920x1080": 0, "1366x768": 0, "768x1024": 1, "390x844": 1, "360x740": 1, "320x568": 1 };
+let falhas = 0;
+
+async function abre(b, tela, extra = {}) {
+  const [width, height] = tela.split("x").map(Number), toque = !!TELAS[tela];
+  const c = await b.newContext({ viewport: { width, height }, isMobile: toque, hasTouch: toque, reducedMotion: "no-preference", ...extra });
+  await c.route(/wa\.me|whatsapp\.com/, r => r.abort());
+  const p = await c.newPage(), erros = []; p.setDefaultTimeout(8000);
+  p.on("pageerror", e => erros.push(e.message));
+  p.on("console", m => { if (m.type() === "error" && !/ERR_FAILED|vercel\.live/.test(m.text())) erros.push(m.text()); });
+  p.on("response", r => { if (r.status() >= 400 && !/vercel\.live|_vercel/.test(r.url())) erros.push(r.status() + " " + r.url()); });
+  const ok = (nome, certo, info = "") => { if (!certo) falhas++; console.log(`${certo ? "OK   " : "FALHA"} [${tela}] ${nome} ${certo ? "" : info}`); };
+  return { c, p, erros, ok };
+}
+const texto = async p => decodeURIComponent((await p.getAttribute("#c-enviar", "href")).split("text=")[1]);
+
+async function compra(b, url, tela) {
+  const { c, p, erros, ok } = await abre(b, tela);
+  await p.goto(url); await p.waitForTimeout(5000);
+  ok("abertura cabe na primeira tela", await p.evaluate(() => [...document.querySelectorAll(".capa h1,.capa p,.capa .bt")].every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })));
+
+  const rola = async f => { await p.evaluate(f => { const e = document.querySelector("#inicio"); scrollTo({ top: (e.offsetHeight - innerHeight) * f, behavior: "instant" }); }, f); await p.waitForTimeout(1300); };
+  const quadro = () => p.evaluate(() => { const x = Object.assign(document.createElement("canvas"), { width: 64, height: 40 }).getContext("2d"); x.drawImage(document.querySelector("#quadro"), 0, 0, 64, 40); return [...x.getImageData(0, 0, 64, 40).data]; });
+  const dif = (a, z) => a.reduce((s, v, i) => s + Math.abs(v - z[i]), 0) / a.length;
+  await rola(.45); const ida = await quadro(); await rola(.9); const outra = await quadro(); await rola(.45);
+  ok("filme anda e volta igual", dif(ida, await quadro()) < 1 && dif(ida, outra) > 5);
+
+  for (const s of ["#destaques", "#cardapio", "#como", "#ambiente", "#depoimentos", "#contato", ".final", "footer"]) { await p.evaluate(s => document.querySelector(s).scrollIntoView({ behavior: "instant" }), s); await p.waitForTimeout(250); }
+  ok("sem rolagem lateral", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  ok("abas inteiras na tela", await p.evaluate(() => [...document.querySelectorAll(".abas button")].every(e => e.getBoundingClientRect().right <= innerWidth + 1)));
+
+  await p.evaluate(() => document.querySelector(".trilho").scrollIntoView({ block: "center", behavior: "instant" })); await p.mouse.move(1, 1);
+  const ponto = () => p.evaluate(() => [...document.querySelectorAll(".pontos button")].findIndex(e => e.getAttribute("aria-current") === "true"));
+  const antes = await ponto(); await p.waitForTimeout(6500); ok("carrossel avança sozinho", await ponto() !== antes);
+
+  for (const g of [...CASA.cardapio].reverse()) { await p.getByRole("tab", { name: g.aba }).click(); ok("aba " + g.aba, await p.locator(".painel:not([hidden]) .item").count() === g.itens.length); }
+  await p.locator(".painel [data-add=calabresa]").click(); await p.locator("#i-tam label").nth(1).click(); await p.fill("#i-obs", "sem cebola"); await p.click("#i-ok");
+  await p.getByRole("tab", { name: "Bebidas" }).click(); await p.locator(".painel [data-add=refri-2l]").click(); await p.click('[data-q="1"]'); await p.click("#i-ok");
+  await p.waitForTimeout(300); await p.locator("header [data-abre-carrinho]").click(); await p.click('[data-k="1"][data-d="-1"]');
+  await p.click("#c-enviar"); ok("não envia sem nome", (await p.textContent("#e-nome")).length > 0 && c.pages().length === 1);
+  await p.fill("[name=nome]", "Maria"); await p.fill("[name=endereco]", "Rua Exemplo, 123, Centro");
+  const piz = item("calabresa").tamanhos[1][1], ref = item("refri-2l").preco, m = await texto(p);
+  ok("mensagem e total do pedido", (await p.getAttribute("#c-enviar", "href")).startsWith("https://wa.me/" + CASA.whatsapp) && m.includes(`1x Pizza Calabresa grande, sem cebola, ${real(piz)}`) && m.includes("Total: " + real(piz + ref + CASA.taxaEntrega)), m);
+  await p.locator(".dupla label").nth(1).click(); ok("retirada sem taxa", (await texto(p)).includes("Total: " + real(piz + ref)));
+  await p.locator(".tirar").first().click(); await p.locator(".tirar").first().click(); ok("remover esvazia o carrinho", await p.isVisible("#c-vazio")); await p.click("[data-fecha]");
+  if (await p.isVisible(".b-menu")) await p.click(".b-menu");
+  await p.click('#menu a[href="#contato"]'); await p.waitForTimeout(1500);
+  ok("menu leva à seção", await p.evaluate(() => { const y = document.querySelector("#contato").getBoundingClientRect().top; return y > -5 && y < innerHeight / 2; }));
+  ok("console limpo", !erros.length, erros.slice(0, 4).join(" | "));
+  await c.close();
+}
+
+async function regras(b, url) {
+  const { c, p, ok } = await abre(b, "390x844");
+  const config = fs.readFileSync(path.join(RAIZ, "config.js"), "utf8"); let troca = t => t;
+  await p.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: troca(config) }));
+  const as = async (hora, t = x => x) => { troca = t; await p.clock.setFixedTime(new Date(`2026-12-27T${hora}:00-03:00`)); await p.goto(url); return p.textContent(".aberto"); };
+  ok("aberto às 18h, fechado às 10h", /^Aberto/.test(await as("18:00")) && /^Fechado/.test(await as("10:00")));
+  const tarde = t => t.replace(/fecha: \d+/, "fecha: 2");
+  ok("casa que fecha às 2h", /^Aberto/.test(await as("01:00", tarde)) && /^Fechado/.test(await as("03:00", tarde)));
+  await p.evaluate(z => localStorage.setItem("carrinho-" + z, JSON.stringify([{ id: "calabresa", tam: "gigante", q: 1 }, { id: "sumiu", q: 1 }, { id: "agua", tam: "", q: "<b>9" }, { id: "agua", tam: "", obs: "", q: 2 }])), CASA.whatsapp);
+  await as("18:00"); ok("carrinho antigo é conferido", await p.textContent(".qtd") === "2");
+  ok("modelo não publica dados fictícios ao Google", await p.locator('script[type="application/ld+json"]').count() === 0);
+  await as("18:00", t => t.replace("siteModelo: true", "siteModelo: false"));
+  ok("cliente real publica Schema.org", JSON.parse(await p.locator('script[type="application/ld+json"]').textContent())["@type"] === "Restaurant");
+  const r = await p.goto(url + "nao-existe"); ok("página 404 própria", r.status() === 404 && /não encontrada/.test(await p.textContent("h2")));
+  await c.close();
+  const parado = await abre(b, "1366x768", { reducedMotion: "reduce" }); await parado.p.goto(url); await parado.p.waitForTimeout(800);
+  parado.ok("movimento reduzido respeitado", await parado.p.isVisible(".mover") && await parado.p.locator("video").count() === 0); await parado.c.close();
+}
+
+(async () => {
+  const s = process.argv[2] ? null : await servir(), url = process.argv[2] || `http://127.0.0.1:${s.address().port}/`;
+  const b = await chromium.launch({ channel: "chrome" });
+  try {
+    const telas = Object.keys(TELAS);
+    for (let i = 0; i < telas.length; i += 3) await Promise.all(telas.slice(i, i + 3).map(t => compra(b, url, t)));
+    await regras(b, url);
+  } catch (e) { falhas++; console.log("FALHA", e.message); }
+  await b.close(); if (s) s.close();
+  console.log(falhas ? `\n${falhas} falha(s)` : "\nTudo certo"); process.exit(falhas ? 1 : 0);
+})();

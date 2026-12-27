@@ -1,0 +1,13 @@
+{
+  "name": "forno-e-brasa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site modelo cinematográfico de pizzaria e hamburgueria",
+  "scripts": {
+    "start": "node testes/servidor.js 4173",
+    "test": "node testes/arquivos.js && node testes/navegador.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

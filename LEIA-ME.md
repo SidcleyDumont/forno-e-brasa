@@ -10,7 +10,7 @@ Abra `site/config.js`. É o único arquivo de dados:
 - `depoimentos` e `nota`: use só avaliações reais do cliente
 - `siteModelo: false` tira os avisos de demonstração
 
-Também em `site/index.html`: troque o `<title>` e a descrição no topo, e apague a linha `noindex`, que hoje esconde o modelo do Google.
+Também em `site/index.html`: troque o `<title>`, a descrição e as linhas `og:` no topo, e apague a linha `noindex`, que hoje esconde o modelo do Google. Com `siteModelo: false`, os dados do restaurante para o Google (Schema.org) entram sozinhos. Troque também `img/compartilhar.jpg` e os `img/icone-*.png`.
 
 ## Trocar fotos e filme
 Fotos ficam em `site/img`. Pode usar .jpg, .webp ou .avif, basta escrever o nome no config.js.
@@ -19,7 +19,11 @@ A entrada toca os 3 primeiros segundos em vídeo: `site/f/entrada-p.mp4` (pizza)
 O formato .avif abre em iPhone com iOS 16 ou mais novo e em Android com Chrome atualizado.
 
 ## Publicar
-Entre em vercel.com/drop, escolha `site.zip`, dê um nome ao projeto e toque em Deploy.
+O projeto da Vercel usa a pasta `site`, sem etapa de build. Cada branch gera um endereço de teste; a branch `main` é a produção.
+
+## Testar
+`npm install` e `npm test`. Precisa do Google Chrome instalado. O teste monta um pedido completo sem enviar nada.
+O script curto no topo do `index.html` tem a assinatura registrada no `vercel.json` (segurança). Se mudar esse script, o `npm test` mostra a assinatura nova.
 
 ## Origem das imagens
 Filme, Burger da Casa, Pizza Pepperoni e imagem final: vídeos do Sidcley.
