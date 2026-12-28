@@ -1,6 +1,5 @@
 (() => {
 const C = window.CASA, $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
-const real = v => "R$ " + v.toFixed(2).replace(".", ",");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const calmo = document.documentElement.classList.contains("calmo");
 const zap = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
@@ -8,7 +7,7 @@ const zap = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
 /* ---------- dados da casa ---------- */
 $$("[data-c]").forEach(e => e.textContent = C[e.dataset.c]);
 $$("[data-tel]").forEach(e => e.href = "tel:+" + C.whatsapp);
-$$("[data-zap]").forEach(e => e.href = zap(`Olá, ${C.nome}! Quero fazer um pedido.`));
+$$("[data-zap]").forEach(e => e.href = zap(`Olá, ${C.nome}! Quero tirar uma dúvida.`));
 $$("[data-mapa]").forEach(e => e.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(C.mapa));
 document.title = C.nome + " | Pizza e hambúrguer";
 Object.entries(C.cores).forEach(([k, v]) => document.documentElement.style.setProperty("--" + k, v));
@@ -18,55 +17,38 @@ function mostraHorario() {
   const hora = +new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "America/Fortaleza" }).format(new Date()) % 24;
   const aberto = C.abre < C.fecha ? hora >= C.abre && hora < C.fecha : hora >= C.abre || hora < C.fecha; // também vale para quem fecha depois da meia-noite
   $(".aberto").textContent = aberto ? "Aberto agora" : `Fechado agora. Abre às ${C.abre}h`;
-  $("#c-fechado").textContent = aberto ? "" : `A casa está fechada agora. Você pode enviar o pedido, e ele será confirmado a partir das ${C.abre}h.`;
 }
 mostraHorario();
 document.addEventListener("visibilitychange", mostraHorario);
+
+/* ---------- pedido: acontece no PedeFácil, nunca neste site ---------- */
+const PEDIDO = /^https:\/\/\S+$/.test(C.pedefacil || "") ? C.pedefacil : "", dPedido = $("#d-pedido");
+$$("[data-pedido]").forEach(e => {
+  if (PEDIDO) { e.href = PEDIDO; return; }
+  e.href = "#"; e.setAttribute("role", "button"); e.setAttribute("aria-haspopup", "dialog");
+  e.onclick = ev => { ev.preventDefault(); dPedido.showModal(); };
+  e.onkeydown = ev => { if (ev.key === " ") { ev.preventDefault(); e.click(); } };
+});
+if (PEDIDO) $$(".pendente").forEach(e => e.remove());
+$("[data-fecha]").onclick = () => dPedido.close();
+dPedido.addEventListener("click", e => { if (e.target === dPedido) dPedido.close(); });
 
 /* dados para o Google: só em site de cliente real, para não publicar endereço fictício */
 if (!C.siteModelo) {
   const [cidade, uf] = C.cidade.split(","), s = document.createElement("script"), h = n => String(n % 24).padStart(2, "0") + ":00";
   s.type = "application/ld+json";
-  s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Restaurant", name: C.nome, url: location.origin + "/", image: location.origin + "/img/compartilhar.jpg", telephone: "+" + C.whatsapp, servesCuisine: ["Pizza", "Hambúrguer"], menu: location.origin + "/#cardapio",
+  s.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Restaurant", name: C.nome, url: location.origin + "/", image: location.origin + "/img/compartilhar.jpg", telephone: "+" + C.whatsapp, servesCuisine: ["Pizza", "Hambúrguer"], menu: PEDIDO || undefined,
     address: { "@type": "PostalAddress", streetAddress: C.endereco, addressLocality: cidade.trim(), addressRegion: (uf || "").trim(), addressCountry: "BR" },
     openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: h(C.abre), closes: h(C.fecha) } });
   document.head.append(s);
 }
 
-/* ---------- cardápio ---------- */
-const itens = {};
-C.cardapio.forEach(g => g.itens.forEach(i => itens[i.id] = i));
-const menor = i => i.tamanhos ? Math.min(...i.tamanhos.map(t => t[1])) : i.preco;
-const preco = i => `<span class="preco">${i.tamanhos ? "<small>a partir de</small>" : ""}${real(menor(i))}</span>`;
-const foto = i => `<img src="img/${i.foto}" alt="${esc(i.nome)}" loading="lazy" width="800" height="800">`;
-const botao = i => `<button class="bt bt-brasa add" data-add="${i.id}" aria-label="Adicionar ${esc(i.nome)}">Adicionar</button>`;
-const abas = $(".abas"), paineis = $("#paineis");
-abas.innerHTML = C.cardapio.map((g, n) => `<button role="tab" id="aba${n}" aria-controls="p${n}">${g.aba}</button>`).join("");
-paineis.innerHTML = C.cardapio.map((g, n) => `<div class="painel" role="tabpanel" id="p${n}" aria-labelledby="aba${n}">` +
-  g.itens.map(i => `<article class="item"><h3>${esc(i.nome)}</h3>${foto(i)}<p>${esc(i.texto)}</p><div class="linha">${preco(i)}${botao(i)}</div></article>`).join("") + "</div>").join("");
-function aba(n, sobe) {
-  $$("button", abas).forEach((b, k) => { b.setAttribute("aria-selected", k === n); b.tabIndex = k === n ? 0 : -1; });
-  $$(".painel").forEach((p, k) => p.hidden = k !== n);
-  if (sobe) {
-    const b = $("#aba" + n); abas.scrollTo({ left: b.offsetLeft - 40, behavior: "smooth" });
-    const y = paineis.getBoundingClientRect().top + scrollY - 60 - abas.offsetHeight;
-    if (scrollY > y) scrollTo({ top: y, behavior: "instant" });
-  }
-}
-abas.onclick = e => { const n = $$("button", abas).indexOf(e.target); if (n >= 0) aba(n, true); };
-abas.onkeydown = e => {
-  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
-  const bs = $$("button", abas), n = (bs.indexOf(document.activeElement) + d + bs.length) % bs.length;
-  aba(n, true); bs[n].focus({ preventScroll: true });
-};
-aba(0);
-
 $(".falas").innerHTML = C.depoimentos.map(d => `<blockquote>${esc(d.texto)}<footer>${esc(d.nome)}, ${esc(d.bairro)}</footer></blockquote>`).join("");
 
 /* ---------- destaques ---------- */
 const trilho = $(".trilho"), pontos = $(".pontos"), pausa = $(".pausa");
-trilho.innerHTML = C.destaques.map(id => { const i = itens[id]; return `<article class="prato">${foto(i)}<h3>${esc(i.nome)}</h3><p>${esc(i.texto)}</p><div class="linha">${preco(i)}${botao(i)}</div></article>`; }).join("");
-pontos.innerHTML = C.destaques.map((id, n) => `<button aria-label="Ver ${esc(itens[id].nome)}" data-n="${n}"></button>`).join("");
+trilho.innerHTML = C.destaques.map(i => `<article class="prato"><img src="img/${i.foto}" alt="${esc(i.nome)}" loading="lazy" width="800" height="800"><h3>${esc(i.nome)}</h3><p>${esc(i.texto)}</p></article>`).join("");
+pontos.innerHTML = C.destaques.map((i, n) => `<button aria-label="Ver ${esc(i.nome)}" data-n="${n}"></button>`).join("");
 let atual = 0, parado = calmo, tocouEm = 0, naTela = false, proximo = 0;
 const pratos = $$(".prato");
 const marca = () => $$("button", pontos).forEach((b, k) => b.setAttribute("aria-current", k === atual));
@@ -91,85 +73,6 @@ setInterval(() => {
   if (agora >= proximo) { proximo = agora + 5000; vai((atual + 1) % pratos.length); }
 }, 250);
 marca(); botaoPausa();
-
-/* ---------- carrinho ---------- */
-const CHAVE = "carrinho-" + C.whatsapp;
-let carr = [];
-// pedido guardado: descarta o que não existe mais no cardápio
-const valida = l => { const i = l && itens[l.id]; return i && Number.isInteger(l.q) && l.q > 0 && l.q <= 50 && (i.tamanhos ? i.tamanhos.some(t => t[0] === l.tam) : !l.tam); };
-try { carr = (JSON.parse(localStorage.getItem(CHAVE)) || []).filter(valida).map(l => ({ id: l.id, tam: l.tam || "", obs: String(l.obs || "").slice(0, 120), q: l.q })); } catch (e) {}
-const guarda = () => { try { localStorage.setItem(CHAVE, JSON.stringify(carr)); } catch (e) {} };
-const valor = l => { const i = itens[l.id]; return i.tamanhos ? (i.tamanhos.find(t => t[0] === l.tam) || i.tamanhos[0])[1] : i.preco; };
-const nomeLinha = l => itens[l.id].nome + (l.tam ? " " + l.tam : "");
-const dCarr = $("#d-carr"), form = $("#c-form"), enviar = $("#c-enviar");
-const campo = n => form.elements[n];
-const soma = () => { const sub = carr.reduce((s, l) => s + valor(l) * l.q, 0), taxa = campo("modo").value === "entrega" ? C.taxaEntrega : 0; return { sub, taxa, total: sub + taxa }; };
-function mensagem() {
-  const s = soma(), ent = campo("modo").value === "entrega";
-  return [`Olá, ${C.nome}! Quero fazer um pedido:`,
-    ...carr.map(l => `${l.q}x ${nomeLinha(l)}${l.obs ? ", " + l.obs : ""}, ${real(valor(l) * l.q)}`),
-    `Subtotal: ${real(s.sub)}`, ...(ent ? [`Taxa de entrega: ${real(s.taxa)}`] : []), `Total: ${real(s.total)}`,
-    `Nome: ${campo("nome").value.trim()}`, ent ? `Endereço: ${campo("endereco").value.trim()}` : "Retirar no balcão",
-    `Pagamento: ${campo("pag").value}`].join("\n");
-}
-function pinta() {
-  const n = carr.reduce((s, l) => s + l.q, 0), s = soma();
-  $(".qtd").hidden = $(".tot").hidden = !n; $(".qtd").textContent = n; $(".tot").textContent = real(s.sub);
-  $(".b-carrinho").setAttribute("aria-label", n ? `Abrir carrinho, ${n} ${n > 1 ? "itens" : "item"}, ${real(s.sub)}` : "Abrir carrinho");
-  $(".d-card").hidden = !!n; $(".d-carr").hidden = !n;
-  $(".d-carr span").textContent = `Ver carrinho (${n})`; $(".d-carr b").textContent = real(s.sub);
-  $("#c-vazio").hidden = !!n; form.hidden = !n;
-  $("#c-itens").innerHTML = carr.map((l, k) => `<li><strong>${esc(nomeLinha(l))}</strong><b>${real(valor(l) * l.q)}</b>${l.q > 1 ? `<em>${real(valor(l))} cada</em>` : ""}${l.obs ? `<em>${esc(l.obs)}</em>` : ""}<div class="linha"><div class="passo"><button type="button" data-k="${k}" data-d="-1" aria-label="Diminuir ${esc(nomeLinha(l))}">−</button><output>${l.q}</output><button type="button" data-k="${k}" data-d="1" aria-label="Aumentar ${esc(nomeLinha(l))}">+</button></div><button type="button" class="tirar" data-k="${k}" data-d="0" aria-label="Remover ${esc(nomeLinha(l))}">Remover</button></div></li>`).join("");
-  const ent = campo("modo").value === "entrega"; $("#l-end").hidden = !ent;
-  $("#c-soma").innerHTML = `<div><dt>Subtotal</dt><dd>${real(s.sub)}</dd></div>${ent ? `<div><dt>Taxa de entrega</dt><dd>${real(s.taxa)}</dd></div>` : ""}<div class="total"><dt>Total</dt><dd>${real(s.total)}</dd></div>`;
-  enviar.href = zap(mensagem());
-}
-$("#c-itens").onclick = e => {
-  const b = e.target.closest("[data-k]"); if (!b) return;
-  const k = +b.dataset.k, d = +b.dataset.d;
-  if (!d || carr[k].q + d < 1) carr.splice(k, 1); else carr[k].q = Math.min(50, carr[k].q + d);
-  guarda(); pinta();
-  const volta = d && carr[k] ? $(`[data-k="${k}"][data-d="${d}"]`) : $("#d-carr [data-fecha]"); volta && volta.focus({ preventScroll: true });
-};
-const erro = (n, id, t) => { $(id).textContent = t; campo(n).setAttribute("aria-invalid", !!t); };
-form.oninput = e => { if (e.target.name === "nome") erro("nome", "#e-nome", ""); if (e.target.name === "endereco") erro("endereco", "#e-end", ""); if (e.target.type === "radio") pinta(); else enviar.href = zap(mensagem()); };
-form.onsubmit = e => { e.preventDefault(); enviar.click(); };
-enviar.onclick = e => {
-  const semNome = !campo("nome").value.trim(), semEnd = campo("modo").value === "entrega" && !campo("endereco").value.trim();
-  erro("nome", "#e-nome", semNome ? "Escreva seu nome." : ""); erro("endereco", "#e-end", semEnd ? "Escreva o endereço ou escolha retirar no balcão." : "");
-  if (semNome || semEnd) { e.preventDefault(); campo(semNome ? "nome" : "endereco").focus(); return; }
-  enviar.href = zap(mensagem());
-};
-$$("[data-abre-carrinho]").forEach(b => b.onclick = () => { fechaMenu(); mostraHorario(); pinta(); dCarr.showModal(); dCarr.scrollTop = 0; });
-$("[data-fecha]").onclick = () => dCarr.close();
-$("#c-ir").onclick = () => { dCarr.close(); $("#cardapio").scrollIntoView(); };
-
-/* ---------- escolher o item ---------- */
-const dItem = $("#d-item"); let sel = null, q = 1;
-const tamSel = () => { const r = $("#i-tam input:checked"); return r ? r.value : ""; };
-const atualizaItem = () => { $("#i-qtd").textContent = q; $("#i-ok").textContent = "Adicionar " + real(valor({ id: sel.id, tam: tamSel() }) * q); };
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-add]"); if (!b) return;
-  sel = itens[b.dataset.add]; q = 1;
-  $("#i-foto").src = "img/" + sel.foto; $("#i-nome").textContent = sel.nome; $("#i-texto").textContent = sel.texto; $("#i-obs").value = "";
-  $("#i-tam").hidden = !sel.tamanhos;
-  $("#i-tam div").innerHTML = (sel.tamanhos || []).map((t, k) => `<label><input type="radio" name="tam" value="${t[0]}" ${k ? "" : "checked"}><span>${t[0][0].toUpperCase() + t[0].slice(1)}<b>${real(t[1])}</b></span></label>`).join("");
-  atualizaItem(); dItem.showModal(); dItem.scrollTop = 0;
-});
-$("#i-tam").onchange = atualizaItem;
-$$("[data-q]").forEach(b => b.onclick = () => { q = Math.max(1, Math.min(50, q + +b.dataset.q)); atualizaItem(); });
-let some;
-const adiciona = () => {
-  const l = { id: sel.id, tam: sel.tamanhos ? tamSel() : "", obs: $("#i-obs").value.trim(), q };
-  const igual = carr.find(x => x.id === l.id && x.tam === l.tam && x.obs === l.obs);
-  igual ? igual.q = Math.min(50, igual.q + q) : carr.push(l);
-  guarda(); pinta(); dItem.close();
-  const a = $("#aviso-add"); a.textContent = `${nomeLinha(l)} no carrinho`; a.classList.add("on"); $(".d-carr span").textContent = "Adicionado ✓"; clearTimeout(some); some = setTimeout(() => { a.classList.remove("on"); pinta(); }, 1800);
-};
-$("#i-ok").onclick = adiciona;
-$("#i-obs").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); adiciona(); } };
-[dItem, dCarr].forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
-pinta();
 
 /* ---------- menu ---------- */
 const menu = $("#menu"), bMenu = $(".b-menu");
@@ -294,20 +197,20 @@ if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const m = $(".mover"); m.hidden = false; m.textContent = calmo ? "Ativar movimento" : "Parar movimento";
   m.onclick = () => { try { localStorage.setItem("movimento", calmo ? "1" : "0"); } catch (e) {} location.reload(); };
 }
-const lugares = $$(".lugar"), topo = $("#topo"), doca = $("#doca");
+const lugares = $$(".lugar"), topo = $("#topo"), doca = $("#doca"), chamada = $(".final");
 let marcado = false;
 function agenda() { if (!marcado) { marcado = true; requestAnimationFrame(passo); } }
 function passo() {
   marcado = false;
   const H = innerHeight, y = scrollY, fimF = filme.offsetHeight - H, p = Math.max(0, Math.min(1, y / fimF));
-  topo.classList.toggle("rolou", y > fimF - 10); doca.classList.toggle("on", y > H * .5);
+  topo.classList.toggle("rolou", y > fimF - 10); doca.classList.toggle("on", y > H * .5 && (innerWidth >= 800 || y + H * .6 < chamada.offsetTop || y + H * .4 > chamada.offsetTop + chamada.offsetHeight)); // no celular a barra sai na chamada final, que já tem o botão
   faiscas(p, y);
   if (y > filme.offsetHeight) { if (fase !== "fim") encerra(); }
   else {
-    const vivo = avanca(p), pos = Math.max(0, onde(duplo ? ROTA.dois : ROTA.um, p) - INI + ini), n = Math.floor(pos), fim = duplo ? CLIPE : TOTAL;
+    const vivo = avanca(p), pos = Math.max(0, onde(duplo ? ROTA.dois : ROTA.um, p) - INI + ini), n = Math.floor(pos), ultimoQ = duplo ? CLIPE : TOTAL;
     for (let d = 0; d <= 24; d += 1) {
       const v = n + d, w = n - d;
-      if (v < fim && v % PASSO === 0) { pede(v); if (duplo) pede(v + CLIPE); }
+      if (v < ultimoQ && v % PASSO === 0) { pede(v); if (duplo) pede(v + CLIPE); }
       if (d < 9 && w >= 0 && w % PASSO === 0) { pede(w); if (duplo) pede(w + CLIPE); }
     }
     if (projeta(pos, p, vivo) && !filme.classList.contains("acesa")) { filme.classList.add("acesa"); if (!calmo) { solta(duplo ? 70 : 40); faiscas(p, y); } }
@@ -329,6 +232,13 @@ addEventListener("resize", mede);
 mede(); pede(0); if (duplo) pede(CLIPE); preparaEntrada();
 // depois que a página abriu, busca um quadro a cada 16 para a rolagem rápida já ter imagem
 addEventListener("load", () => setTimeout(() => { if (scrollY <= filme.offsetHeight) for (let n = 0; n < TOTAL; n += fraca ? 48 : 16) pede(n); }, 300));
+
+/* depois de tudo pronto: quadros parados atrás do trilho do filme e fotos grandes já na memória */
+addEventListener("load", () => { if (!fraca) setTimeout(() => {
+  const r = document.createElement("div"); r.className = "rolo"; r.setAttribute("aria-hidden", "true");
+  r.innerHTML = (duplo ? ["p53", "h25", "p95", "h95"] : ["p53", "p95", "h95"]).map(q => `<img src="f/${q}.avif" alt="">`).join("");
+  filme.prepend(r); $$(".lugar img, .final img").forEach(e => e.loading = "eager");
+}, 3500); });
 
 /* ---------- âncoras no link direto ---------- */
 const ancora = () => { const a = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (a) a.scrollIntoView({ behavior: "instant" }); };

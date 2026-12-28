@@ -1,12 +1,17 @@
-# Site modelo Forno & Brasa
+# Site modelo Forno & Brasa, versão vitrine
+
+Este site apresenta a casa. Cardápio, preços, carrinho e pedidos ficam no PedeFácil.
+
+## Ligar ao PedeFácil (pendente)
+Em `site/config.js`, preencha `pedefacil` com o endereço do cardápio da casa, começando com `https://`. Todos os botões "FAZER MEU PEDIDO" passam a abrir esse endereço. Enquanto estiver vazio, eles mostram um aviso de integração pendente.
 
 ## Trocar para um cliente real
 Abra `site/config.js`. É o único arquivo de dados:
 
 - `nome`, `whatsapp` (só dígitos, com 55 e DDD), `telefone`, `instagram`
 - `endereco`, `cidade`, `mapa` (texto que o Google Maps procura)
-- `horarioTexto`, `abre`, `fecha`, `taxaEntrega`, `tempoEntrega`, `areaEntrega`
-- `cores`, `destaques` (os 4 do carrossel) e `cardapio` (nome, foto, ingredientes, preço)
+- `horarioTexto`, `abre`, `fecha`, `tempoRetirada`, `tempoEntrega`, `areaEntrega`
+- `cores` e `destaques` (vitrine: nome, foto e descrição, sem preço)
 - `depoimentos` e `nota`: use só avaliações reais do cliente
 - `siteModelo: false` tira os avisos de demonstração
 
@@ -22,7 +27,7 @@ O formato .avif abre em iPhone com iOS 16 ou mais novo e em Android com Chrome a
 O projeto da Vercel usa a pasta `site`, sem etapa de build. Cada branch gera um endereço de teste; a branch `main` é a produção.
 
 ## Testar
-`npm install` e `npm test`. Precisa do Google Chrome instalado. O teste monta um pedido completo sem enviar nada.
+`npm install` e `npm test`. Precisa do Google Chrome instalado. O teste percorre o site sem enviar nada.
 O script curto no topo do `index.html` tem a assinatura registrada no `vercel.json` (segurança). Se mudar esse script, o `npm test` mostra a assinatura nova.
 
 ## Origem das imagens

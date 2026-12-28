@@ -1,4 +1,4 @@
-// Confere arquivos, cardápio e segurança sem abrir o navegador.
+// Confere arquivos, dados e segurança sem abrir o navegador.
 const fs = require("fs"), path = require("path"), crypto = require("crypto"), vm = require("vm");
 const { RAIZ } = require("./servidor");
 const le = f => fs.readFileSync(path.join(RAIZ, f), "utf8"), existe = f => fs.existsSync(path.join(RAIZ, f));
@@ -7,15 +7,19 @@ const ok = (nome, certo, extra = "") => { if (!certo) falhas++; console.log(`${c
 
 const html = le("index.html"), css = le("estilo.css"), janela = {};
 vm.runInNewContext(le("config.js"), { window: janela });
-const casa = janela.CASA, itens = casa.cardapio.flatMap(g => g.itens), ids = itens.map(i => i.id);
+const casa = janela.CASA;
 
 const citados = [...html.matchAll(/(?:src|srcset|href)="((?:img|f|fontes)\/[^"]+|[\w-]+\.(?:js|css))"/g)].map(m => m[1])
-  .concat([...css.matchAll(/url\((fontes\/[^)]+)\)/g)].map(m => m[1]), itens.map(i => "img/" + i.foto), ["f/entrada-p.mp4", "f/entrada-h.mp4", "404.html", "robots.txt"]);
+  .concat([...css.matchAll(/url\((fontes\/[^)]+)\)/g)].map(m => m[1]), casa.destaques.map(i => "img/" + i.foto), ["f/entrada-p.mp4", "f/entrada-h.mp4", "404.html", "robots.txt"]);
 for (const l of ["p", "h"]) for (let n = 1; n <= 96; n++) citados.push(`f/${l}${String(n).padStart(2, "0")}.avif`);
 ok("todos os arquivos citados existem", citados.every(existe), citados.filter(f => !existe(f)).join(", "));
-ok("ids do cardápio sem repetição", new Set(ids).size === ids.length);
-ok("destaques existem no cardápio", casa.destaques.every(d => ids.includes(d)));
-ok("todo item tem preço válido", itens.every(i => (i.tamanhos ? i.tamanhos.map(t => t[1]) : [i.preco]).every(p => typeof p === "number" && p > 0)));
+const sobra = fs.readdirSync(path.join(RAIZ, "img")).filter(f => !(html + le("config.js") + le("404.html")).includes(f));
+if (sobra.length) console.log("AVISO fotos sem uso em site/img: " + sobra.join(", "));
+ok("vitrine sem preço e sem cardápio", !casa.cardapio && casa.destaques.every(d => d.nome && d.texto && !("preco" in d) && !("tamanhos" in d)));
+ok("sem carrinho nem formulário de pedido", !/carrinho|data-add|<form|localStorage\.setItem\("carr/i.test(html + le("app.js")));
+const url = casa.pedefacil || "";
+ok("endereço do PedeFácil válido", url ? /^https:\/\/[^/\s]+\/[^/\s]+/.test(url) : casa.siteModelo, url ? "use https:// com o endereço da casa" : "cliente real precisa do endereço");
+if (!url) console.log("AVISO PENDENTE: falta o endereço do PedeFácil em site/config.js");
 ok("WhatsApp só com dígitos e DDI 55", /^55\d{10,11}$/.test(casa.whatsapp));
 ok("telefone visível é o mesmo do WhatsApp", casa.whatsapp.endsWith(casa.telefone.replace(/\D/g, "")));
 ok("um único h1 e ids únicos", html.match(/<h1/g).length === 1 && (l => new Set(l).size === l.length)([...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1])));
