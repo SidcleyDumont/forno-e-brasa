@@ -7,10 +7,10 @@ window.CASA = {
 
   // Endereço do cardápio no PedeFácil. Todos os botões "FAZER MEU PEDIDO" usam este campo.
   // Vazio, eles mostram o aviso de integração pendente.
-  pedefacil: "",
+  pedefacil: "https://www.pedefacil.site/padaria-novo-lar",
   // true: o endereço acima é de uma loja de testes, não desta casa. O rodapé avisa.
   // Com o endereço da própria casa, deixe false.
-  pedidoTeste: false,
+  pedidoTeste: true,
 
   whatsapp: "5583993500340",            // dúvidas e atendimento: 55 + DDD + número, só dígitos
   telefone: "(83) 99350-0340",
