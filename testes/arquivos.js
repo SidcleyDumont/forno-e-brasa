@@ -19,6 +19,8 @@ ok("vitrine sem preço e sem cardápio", !casa.cardapio && casa.destaques.every(
 ok("sem carrinho nem formulário de pedido", !/carrinho|data-add|<form|localStorage\.setItem\("carr/i.test(html + le("app.js")));
 const url = casa.pedefacil || "";
 ok("endereço do PedeFácil válido", url ? /^https:\/\/[^/\s]+\/[^/\s]+/.test(url) : casa.siteModelo, url ? "use https:// com o endereço da casa" : "cliente real precisa do endereço");
+ok("cliente real não usa loja de testes", casa.siteModelo || !casa.pedidoTeste);
+if (url && casa.pedidoTeste) console.log("AVISO MODO DE TESTE: os botões abrem " + url);
 if (!url) console.log("AVISO PENDENTE: falta o endereço do PedeFácil em site/config.js");
 ok("WhatsApp só com dígitos e DDI 55", /^55\d{10,11}$/.test(casa.whatsapp));
 ok("telefone visível é o mesmo do WhatsApp", casa.whatsapp.endsWith(casa.telefone.replace(/\D/g, "")));

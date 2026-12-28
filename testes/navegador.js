@@ -39,15 +39,19 @@ async function visita(b, url, tela) {
   ok("topo inteiro em uma linha", await p.evaluate(() => [...document.querySelectorAll("header > a, header > button, header nav a")].filter(e => e.checkVisibility({ visibilityProperty: true })).every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= 60 && r.right <= innerWidth; })));
   const pedidos = p.locator("[data-pedido]"), total = await pedidos.count();
   ok("todo botão principal diz FAZER MEU PEDIDO", total === 6 && (await pedidos.allTextContents()).every(x => x === "FAZER MEU PEDIDO"), total);
-  if (CASA.pedefacil) ok("botões levam ao PedeFácil", (await pedidos.evaluateAll(l => l.map(e => e.getAttribute("href")))).every(h => h === CASA.pedefacil));
-  else {
-    let abriu = 0, visiveis = 0;
-    for (const [alvo, onde] of [[".capa [data-pedido]", "#inicio"], [".final [data-pedido]", ".final"], [toque ? ".d-card" : ".b-pedido", "#diferenciais"]]) {
-      await p.evaluate(s => document.querySelector(s).scrollIntoView({ behavior: "instant" }), onde); await p.waitForTimeout(700);
-      visiveis++; await p.locator(alvo).click(); if (await p.isVisible("#d-pedido")) abriu++; await p.click("[data-fecha]");
-    }
-    ok("botões avisam que a integração está pendente", abriu === visiveis && c.pages().length === 1);
+  const alvos = [[".capa [data-pedido]", "#inicio"], [".final [data-pedido]", ".final"], [toque ? ".d-card" : ".b-pedido", "#diferenciais"]];
+  if (!toque) alvos.push([".legenda [data-pedido]", null], [".controle [data-pedido]", "#destaques"]);
+  let idas = [], certos = 0;
+  if (CASA.pedefacil) await p.route(CASA.pedefacil, r => { idas.push(r.request().url()); r.fulfill({ status: 204 }); }); // confere o destino sem sair da página
+  for (const [alvo, onde] of alvos) {
+    if (onde) await p.evaluate(s => document.querySelector(s).scrollIntoView({ behavior: "instant" }), onde); else await rola(.9);
+    await p.waitForTimeout(700); const n = idas.length; await p.locator(alvo).click(); await p.waitForTimeout(300);
+    if (CASA.pedefacil) certos += idas.length === n + 1 && idas[n] === CASA.pedefacil;
+    else { certos += await p.isVisible("#d-pedido"); await p.click("[data-fecha]"); }
   }
+  ok(`${alvos.length} botões clicados ${CASA.pedefacil ? "abrem o endereço configurado" : "avisam que a integração está pendente"}`, certos === alvos.length, certos + " " + idas.join());
+  ok("todos os 6 botões têm o mesmo destino", !CASA.pedefacil || (await pedidos.evaluateAll(l => l.map(e => e.getAttribute("href")))).every(h => h === CASA.pedefacil));
+  ok("aviso de loja de testes no rodapé", await p.locator("footer .teste").count() === (CASA.pedefacil && CASA.pedidoTeste ? 1 : 0));
   const zaps = await p.locator("[data-zap]").evaluateAll(l => l.map(e => decodeURIComponent(e.href)));
   ok("WhatsApp só para dúvidas", zaps.length === 3 && zaps.every(z => z.startsWith("https://wa.me/" + CASA.whatsapp) && /dúvida/.test(z) && !/pedido/i.test(z)), zaps.join());
   if (await p.isVisible(".b-menu")) await p.click(".b-menu");
@@ -70,6 +74,7 @@ async function regras(b, url) {
   let foi = ""; await p.route("https://pedido.exemplo.test/**", r => { foi = r.request().url(); r.fulfill({ contentType: "text/html", body: "ok" }); });
   await p.locator(".capa [data-pedido]").click(); await p.waitForTimeout(500); ok("clique abre o endereço configurado", foi === casa, foi);
   await as("18:00", liga("javascript:alert(1)")); ok("endereço inválido é recusado", (await p.locator("[data-pedido]").first().getAttribute("href")) === "#");
+  await as("18:00", liga("")); await p.locator(".capa [data-pedido]").click(); ok("sem endereço, avisa que está pendente", await p.isVisible("#d-pedido") && await p.locator(".pendente").count() === 1 && await p.locator(".teste").count() === 0);
   await as("18:00");
   ok("modelo não publica dados fictícios ao Google", await p.locator('script[type="application/ld+json"]').count() === 0);
   await as("18:00", t => t.replace("siteModelo: true", "siteModelo: false"));

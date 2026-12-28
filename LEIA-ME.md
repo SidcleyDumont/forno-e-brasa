@@ -2,8 +2,10 @@
 
 Este site apresenta a casa. Cardápio, preços, carrinho e pedidos ficam no PedeFácil.
 
-## Ligar ao PedeFácil (pendente)
-Em `site/config.js`, preencha `pedefacil` com o endereço do cardápio da casa, começando com `https://`. Todos os botões "FAZER MEU PEDIDO" passam a abrir esse endereço. Enquanto estiver vazio, eles mostram um aviso de integração pendente.
+## Ligar ao PedeFácil
+Em `site/config.js`, preencha `pedefacil` com o endereço do cardápio da casa, começando com `https://`. Todos os botões "FAZER MEU PEDIDO" passam a abrir esse endereço. Vazio, eles mostram um aviso de integração pendente.
+
+Hoje o endereço é de uma loja de testes, só para validação técnica, e `pedidoTeste: true` faz o rodapé avisar isso. Ao colocar o endereço da própria casa, mude para `pedidoTeste: false`.
 
 ## Trocar para um cliente real
 Abra `site/config.js`. É o único arquivo de dados:

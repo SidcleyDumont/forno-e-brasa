@@ -5,9 +5,12 @@
 window.CASA = {
   nome: "Forno & Brasa",
 
-  // PENDENTE: cole aqui o endereço do cardápio desta casa no PedeFácil, começando com https://
-  // Vazio, os botões "FAZER MEU PEDIDO" mostram o aviso de integração pendente.
-  pedefacil: "",
+  // Endereço do cardápio no PedeFácil. Todos os botões "FAZER MEU PEDIDO" usam este campo.
+  // Vazio, eles mostram o aviso de integração pendente.
+  pedefacil: "https://www.pedefacil.site/padaria-novo-lar",
+  // true: o endereço acima é de uma loja de testes, não desta casa. O rodapé avisa.
+  // Ao colocar o endereço da própria casa, mude para false.
+  pedidoTeste: true,
 
   whatsapp: "5583993500340",            // dúvidas e atendimento: 55 + DDD + número, só dígitos
   telefone: "(83) 99350-0340",

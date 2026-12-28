@@ -30,6 +30,7 @@ $$("[data-pedido]").forEach(e => {
   e.onkeydown = ev => { if (ev.key === " ") { ev.preventDefault(); e.click(); } };
 });
 if (PEDIDO) $$(".pendente").forEach(e => e.remove());
+if (!PEDIDO || !C.pedidoTeste) $$(".teste").forEach(e => e.remove());
 $("[data-fecha]").onclick = () => dPedido.close();
 dPedido.addEventListener("click", e => { if (e.target === dPedido) dPedido.close(); });
 
