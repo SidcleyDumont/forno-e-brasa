@@ -25,7 +25,7 @@ button{background:none;border:0;cursor:pointer}
 .aviso{font-size:.875rem;color:var(--fumaca)}
 
 /* cabeçalho */
-header{position:fixed;inset:0 0 auto;z-index:50;height:var(--topo);display:flex;align-items:center;gap:6px;padding:0 calc(var(--lado) - 8px) 0 var(--lado);transition:background-color .25s}
+header{position:fixed;top:0;right:0;bottom:auto;left:0;z-index:50;height:var(--topo);display:flex;align-items:center;gap:6px;padding:0 calc(var(--lado) - 8px) 0 var(--lado);transition:background-color .25s}
 header.rolou{background:rgba(0,0,0,.9)}
 .marca{font-weight:900;font-size:1.75rem;line-height:1;text-transform:uppercase;text-decoration:none;margin-right:auto;white-space:nowrap}
 .b-menu{min-width:48px;height:48px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px}
@@ -38,7 +38,7 @@ nav{display:flex;gap:26px;margin-right:18px}
 nav a{text-decoration:none;font-weight:600;padding:12px 0}
 nav a:hover{color:var(--queijo)}
 @media(max-width:1099px){
- nav{position:fixed;inset:var(--topo) 0 auto;background:#000;flex-direction:column;gap:0;margin:0;padding:6px var(--lado) 22px;visibility:hidden;opacity:0;transition:opacity .15s}
+ nav{position:fixed;top:var(--topo);right:0;bottom:auto;left:0;background:#000;flex-direction:column;gap:0;margin:0;padding:6px var(--lado) 22px;visibility:hidden;opacity:0;transition:opacity .15s}
  nav.on{visibility:visible;opacity:1}
  nav a{font:800 2.2rem/1 Titulo;text-transform:uppercase;padding:13px 0;border-bottom:1px solid var(--tijolo2)}
  header:has(nav.on){background:#000}
@@ -57,10 +57,10 @@ nav a:hover{color:var(--queijo)}
 /* filme */
 .filme{height:400vh;height:400lvh;position:relative}
 /* quadros do filme atrás do trilho: a página nunca fica preta em captura inteira ou impressão */
-.rolo{position:absolute;inset:100vh 0 0;inset:100svh 0 0;display:grid;grid-auto-rows:1fr;overflow:hidden}
+.rolo{position:absolute;top:100vh;right:0;bottom:0;left:0;top:100svh;right:0;bottom:0;left:0;display:grid;grid-auto-rows:1fr;overflow:hidden}
 .rolo img{width:100%;height:100%;min-height:0;object-fit:cover}
 .tela{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
-.tela canvas,.sombra{position:absolute;inset:0;width:100%;height:100%}
+.tela canvas,.sombra{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .fonte{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
 #faiscas{pointer-events:none}
 #quadro{clip-path:circle(0 at 50% 62%)}
@@ -68,8 +68,8 @@ nav a:hover{color:var(--queijo)}
 @keyframes boca{from{clip-path:circle(0 at 50% 62%);filter:brightness(2.4) saturate(1.3)}to{clip-path:circle(125% at 50% 62%);filter:none}}
 @keyframes chega{from{transform:scale(1.22)}to{transform:none}}
 .sombra{background:linear-gradient(#0008,#0000 14%,#0000 52%,#000a 80%,#000)}
-.sombra::before{content:"";position:absolute;inset:0;background:linear-gradient(#000b,#0008 34%,#0000 50%);opacity:var(--capa,1)}
-.cena{position:absolute;inset:0;opacity:0;visibility:hidden;padding:calc(var(--topo) + 10px) var(--lado) 26px;display:flex;flex-direction:column;text-shadow:0 2px 18px #000a}
+.sombra::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(#000b,#0008 34%,#0000 50%);opacity:var(--capa,1)}
+.cena{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;visibility:hidden;padding:calc(var(--topo) + 10px) var(--lado) 26px;display:flex;flex-direction:column;text-shadow:0 2px 18px #000a}
 .cena .bt{text-shadow:none}
 .capa{opacity:1;visibility:visible;justify-content:space-between}
 .capa{padding-top:calc(var(--topo) + 3svh)}
@@ -134,8 +134,8 @@ h1 span:nth-of-type(1){animation-delay:.25s}h1 span:nth-of-type(2){animation-del
 .como{background:#000;padding:64px var(--lado) 72px}
 .como ul{list-style:none;display:grid;gap:14px;margin:28px 0 14px}
 .como li{position:relative;overflow:hidden;border-radius:6px;aspect-ratio:4/3;display:flex;align-items:flex-end}
-.como li img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 80%}
-.como li::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0000 34%,#000c 76%,#000e)}
+.como li img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 80%}
+.como li::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;background:linear-gradient(#0000 34%,#000c 76%,#000e)}
 .como li div{position:relative;z-index:2;padding:20px}
 .como h3{font-weight:900;font-size:clamp(2.3rem,3vw,3.2rem);line-height:.95;margin-bottom:6px}
 .como li p{font-size:1.1875rem;line-height:1.35}
@@ -151,9 +151,9 @@ h1 span:nth-of-type(1){animation-delay:.25s}h1 span:nth-of-type(2){animation-del
 .lugar .f-pizza,.lugar .f-fogo{object-position:50% 0}
 .lugar .f-salao{object-position:50% 92%}
 @media(min-width:600px){.lugar .f-pizza{object-position:48% 50%}.lugar .f-fogo{object-position:74% 50%}}
-.lugar::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#000d 90%)}
+.lugar::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(#0000 45%,#000d 90%)}
 .lugar:first-child::after{background:linear-gradient(#000,#0000 24%,#0000 45%,#000d 90%)} /* sai do preto da seção anterior */
-.lugar div{position:absolute;z-index:1;inset:auto var(--lado) calc(var(--doca) + 34px);opacity:var(--o,1);transform:translateY(var(--y,0))}
+.lugar div{position:absolute;z-index:1;top:auto;right:var(--lado);bottom:calc(var(--doca) + 34px);left:var(--lado);opacity:var(--o,1);transform:translateY(var(--y,0))}
 .lugar p{font-size:1.25rem;line-height:1.35;margin-top:10px;max-width:30ch}
 @media(min-width:800px){.lugar h2{font-size:min(11vw,10rem)}}
 
@@ -184,8 +184,8 @@ h1 span:nth-of-type(1){animation-delay:.25s}h1 span:nth-of-type(2){animation-del
 
 /* final */
 .final{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:#000}
-.final img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.final::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(var(--tijolo),#0000 20%,#0000 40%,#000d 74%,#000)}
+.final img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.final::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;background:linear-gradient(var(--tijolo),#0000 20%,#0000 40%,#000d 74%,#000)}
 .final>div{position:relative;z-index:2;padding:0 var(--lado) calc(var(--doca) + 30px);width:100%}
 .final h2{max-width:12ch}
 @media(max-width:799px){.final>div{padding-bottom:28px}}
@@ -197,14 +197,14 @@ footer a{display:inline-block;padding:8px 0}
 footer .aviso{max-width:64ch}
 
 /* doca do celular: faixa sólida, nada fica escondido pela metade */
-.doca{position:fixed;inset:auto 0 0;z-index:40;height:calc(var(--doca) + env(safe-area-inset-bottom));padding:10px var(--lado) env(safe-area-inset-bottom);background:#000;display:flex;align-items:flex-start;gap:10px;transform:translateY(150%);transition:transform .25s}
+.doca{position:fixed;top:auto;right:0;bottom:0;left:0;z-index:40;height:calc(var(--doca) + env(safe-area-inset-bottom));padding:10px var(--lado) env(safe-area-inset-bottom);background:#000;display:flex;align-items:flex-start;gap:10px;transform:translateY(150%);transition:transform .25s}
 .doca.on{transform:none}
 .d-card{flex:1;height:56px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:800 1.5rem/1 Titulo;text-decoration:none;padding:4px 16px 0;background:var(--brasa);color:#000}
 .d-zap{flex:0 0 56px;height:56px;border-radius:50%;background:var(--zap);display:grid;place-items:center}
 .d-zap svg{width:32px;fill:#fff}
 /* tela larga: o WhatsApp fica na margem direita e o carrossel termina antes dela */
 @media(min-width:800px){.trilho{padding:0;margin:0 var(--lado);scroll-padding:0}.prato{flex-basis:calc(50% - 7px)}.prato img{aspect-ratio:3/2}}
-@media(min-width:800px){.doca{inset:auto 22px 22px auto;background:none;padding:0;height:auto}.d-card{display:none}.d-zap{flex-basis:64px;height:64px}:root{--lado:clamp(96px,8vw,130px);--doca:0px}}
+@media(min-width:800px){.doca{top:auto;right:22px;bottom:22px;left:auto;background:none;padding:0;height:auto}.d-card{display:none}.d-zap{flex-basis:64px;height:64px}:root{--lado:clamp(96px,8vw,130px);--doca:0px}}
 
 /* folhas */
 dialog{border:0;color:#fff;background:var(--tijolo);width:100%;max-width:520px;max-height:94vh;max-height:94dvh;margin:auto auto 0;border-radius:12px 12px 0 0;overflow-y:auto;overscroll-behavior:contain}
@@ -218,4 +218,8 @@ dialog[open]{animation:sobe .22s ease-out}
 .folha p{margin-top:14px}
 .falta{color:var(--queijo)}
 .folha .bt{width:100%;margin-top:22px}
+/* navegadores de tablets antigos: sem proporção automática e sem janela nativa */
+dialog:not([open]){display:none}
+@supports not (aspect-ratio:1){.como li{min-height:68vw}@media(min-width:700px){.como li{min-height:46vw}}@media(min-width:1000px){.como ul li{min-height:34vw}}}
+.sem-janela dialog[open]{position:fixed;left:0;right:0;bottom:0;z-index:95;box-shadow:0 0 0 100vmax #000b}
 .calmo{scroll-behavior:auto}.calmo *,.calmo ::before,.calmo ::after{animation:none!important;transition:none!important}.calmo .lugar img{transform:none}

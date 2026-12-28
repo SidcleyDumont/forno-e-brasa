@@ -4,6 +4,24 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const calmo = document.documentElement.classList.contains("calmo");
 const zap = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
 
+/* ---------- compatibilidade ---------- */
+// o ChatGPT acrescenta este marcador aos links que mostra; sai só ele, as campanhas da casa ficam
+try {
+  const u = new URL(location.href);
+  if (u.searchParams.get("utm_source") === "chatgpt.com") { u.searchParams.delete("utm_source"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+} catch (e) {}
+// aparelho que não abre AVIF (iPad com iOS 15 ou anterior, Android antigo) recebe as mesmas imagens em WebP
+if (!window.HTMLDialogElement) document.documentElement.classList.add("sem-janela");
+let FORMATO = "avif";
+const semAvif = new Image();
+semAvif.onerror = () => {
+  FORMATO = "webp";
+  $$("source").forEach(e => e.srcset = e.srcset.replace(/\.avif$/, ".webp"));
+  $$("img").forEach(e => { if (/\.avif$/.test(e.getAttribute("src") || "")) e.src = e.getAttribute("src").replace(/\.avif$/, ".webp"); });
+  agenda();
+};
+semAvif.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAD5bWV0YQAAAAAAAAAvaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAFBpY3R1cmVIYW5kbGVyAAAAAA5waXRtAAAAAAABAAAAHmlsb2MAAAAARAAAAQABAAAAAQAAASEAAAAWAAAAKGlpbmYAAAAAAAEAAAAaaW5mZQIAAAAAAQAAYXYwMUNvbG9yAAAAAGppcHJwAAAAS2lwY28AAAAUaXNwZQAAAAAAAAAQAAAAEAAAABBwaXhpAAAAAAMICAgAAAAMYXYxQ4EADAAAAAATY29scm5jbHgAAgACAAIAAAAAF2lwbWEAAAAAAAAAAQABBAECgwQAAAAebWRhdAoGGAz/2wCAMgwfAAAAWAAAQAKaZwg=";
+
 /* ---------- dados da casa ---------- */
 $$("[data-c]").forEach(e => e.textContent = C[e.dataset.c]);
 $$("[data-tel]").forEach(e => e.href = "tel:+" + C.whatsapp);
@@ -26,13 +44,14 @@ const PEDIDO = /^https:\/\/\S+$/.test(C.pedefacil || "") ? C.pedefacil : "", dPe
 $$("[data-pedido]").forEach(e => {
   if (PEDIDO) { e.href = PEDIDO; return; }
   e.href = "#"; e.setAttribute("role", "button"); e.setAttribute("aria-haspopup", "dialog");
-  e.onclick = ev => { ev.preventDefault(); dPedido.showModal(); };
+  e.onclick = ev => { ev.preventDefault(); dPedido.showModal ? dPedido.showModal() : dPedido.setAttribute("open", ""); };
   e.onkeydown = ev => { if (ev.key === " ") { ev.preventDefault(); e.click(); } };
 });
 if (PEDIDO) $$(".pendente").forEach(e => e.remove());
 if (!PEDIDO || !C.pedidoTeste) $$(".teste").forEach(e => e.remove());
-$("[data-fecha]").onclick = () => dPedido.close();
-dPedido.addEventListener("click", e => { if (e.target === dPedido) dPedido.close(); });
+const fechaPedido = () => dPedido.close ? dPedido.close() : dPedido.removeAttribute("open"); // navegador antigo não tem janela nativa
+$("[data-fecha]").onclick = fechaPedido;
+dPedido.addEventListener("click", e => { if (e.target === dPedido) fechaPedido(); });
 
 /* dados para o Google: só em site de cliente real, para não publicar endereço fictício */
 if (!C.siteModelo) {
@@ -85,7 +104,7 @@ document.addEventListener("click", e => { if (!e.target.closest("header")) fecha
 
 /* ---------- filme controlado pela rolagem ---------- */
 const CLIPE = 96, TOTAL = CLIPE * 2;
-const nomeQ = n => `f/${n < CLIPE ? "p" : "h"}${String(n % CLIPE + 1).padStart(2, "0")}.avif`;
+const nomeQ = n => `f/${n < CLIPE ? "p" : "h"}${String(n % CLIPE + 1).padStart(2, "0")}.${FORMATO}`;
 const quadros = Array(TOTAL), pedidos = new Set();
 const filme = $("#inicio"), tela = $("#quadro"), g = tela.getContext("2d");
 const rede = navigator.connection || {}, fraca = rede.saveData || /2g/.test(rede.effectiveType || "");
@@ -237,7 +256,7 @@ addEventListener("load", () => setTimeout(() => { if (scrollY <= filme.offsetHei
 /* depois de tudo pronto: quadros parados atrás do trilho do filme e fotos grandes já na memória */
 addEventListener("load", () => { if (!fraca) setTimeout(() => {
   const r = document.createElement("div"); r.className = "rolo"; r.setAttribute("aria-hidden", "true");
-  r.innerHTML = (duplo ? ["p53", "h25", "p95", "h95"] : ["p53", "p95", "h95"]).map(q => `<img src="f/${q}.avif" alt="">`).join("");
+  r.innerHTML = (duplo ? ["p53", "h25", "p95", "h95"] : ["p53", "p95", "h95"]).map(q => `<img src="f/${q}.${FORMATO}" alt="">`).join("");
   filme.prepend(r); $$(".lugar img, .final img").forEach(e => e.loading = "eager");
 }, 3500); });
 

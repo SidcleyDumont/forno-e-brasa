@@ -1,7 +1,7 @@
 // Servidor local que aplica os mesmos cabeçalhos do vercel.json. Uso: node testes/servidor.js 4173
 const http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib");
 const RAIZ = path.join(__dirname, "..", "site");
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".avif": "image/avif", ".woff2": "font/woff2", ".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".txt": "text/plain; charset=utf-8" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".avif": "image/avif", ".webp": "image/webp", ".woff2": "font/woff2", ".mp4": "video/mp4", ".png": "image/png", ".jpg": "image/jpeg", ".txt": "text/plain; charset=utf-8" };
 
 function servir(porta = 0) {
   const regras = JSON.parse(fs.readFileSync(path.join(RAIZ, "vercel.json"), "utf8")).headers;

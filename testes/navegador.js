@@ -4,7 +4,7 @@ const { chromium } = require("playwright-core"), fs = require("fs"), path = requ
 const { servir, RAIZ } = require("./servidor");
 const janela = {}; vm.runInNewContext(fs.readFileSync(path.join(RAIZ, "config.js"), "utf8"), { window: janela });
 const CASA = janela.CASA;
-const TELAS = { "1920x1080": 0, "1366x768": 0, "1100x700": 0, "900x700": 0, "768x1024": 1, "390x844": 1, "360x740": 1, "320x568": 1 };
+const TELAS = { "1920x1080": 0, "1366x768": 0, "1100x700": 0, "900x700": 0, "1024x768": 1, "1280x800": 1, "768x1024": 1, "390x844": 1, "360x740": 1, "320x568": 1 };
 let falhas = 0;
 
 async function abre(b, tela, extra = {}) {
@@ -19,7 +19,7 @@ async function abre(b, tela, extra = {}) {
   return { c, p, erros, ok };
 }
 async function visita(b, url, tela) {
-  const toque = !!TELAS[tela], { c, p, erros, ok } = await abre(b, tela);
+  const toque = parseInt(tela) < 800, { c, p, erros, ok } = await abre(b, tela);
   await p.goto(url); await p.waitForTimeout(5000);
   ok("abertura cabe na primeira tela", await p.evaluate(() => [...document.querySelectorAll(".capa h1,.capa p,.capa .bt")].every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })));
 
@@ -57,6 +57,7 @@ async function visita(b, url, tela) {
   if (await p.isVisible(".b-menu")) await p.click(".b-menu");
   await p.click('#menu a[href="#contato"]'); await p.waitForTimeout(1500);
   ok("menu leva à seção", await p.evaluate(() => { const y = document.querySelector("#contato").getBoundingClientRect().top; return y > -5 && y < innerHeight / 2; }));
+  ok("aparelho atual usa AVIF", await p.evaluate(() => { const l = performance.getEntriesByType("resource").map(e => e.name); return l.some(n => /\.avif$/.test(n)) && !l.some(n => /\.webp$/.test(n)); }));
   ok("console limpo", !erros.length, erros.slice(0, 4).join(" | "));
   await c.close();
 }
@@ -81,6 +82,20 @@ async function regras(b, url) {
   ok("cliente real publica Schema.org", JSON.parse(await p.locator('script[type="application/ld+json"]').textContent())["@type"] === "Restaurant");
   const r = await p.goto(url + "nao-existe"); ok("página 404 própria", r.status() === 404 && /não encontrada/.test(await p.textContent("h2")));
   await c.close();
+  // tablet antigo: não abre AVIF nem tem janela nativa
+  const velho = await abre(b, "768x1024"); await velho.c.route("**/*.avif", r => r.fulfill({ contentType: "image/avif", body: "x" }));
+  await velho.c.addInitScript(() => { delete window.HTMLDialogElement; const d = document.createElement("dialog").constructor.prototype; delete d.showModal; delete d.close;
+    const s = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src"); Object.defineProperty(HTMLImageElement.prototype, "src", { ...s, set(v) { s.set.call(this, /^data:image\/avif/.test(v) ? "data:image/avif;base64,eA==" : v); } }); });
+  const v = velho.p; await v.goto(url + "?utm_source=chatgpt.com&utm_campaign=folheto#inicio"); await v.waitForTimeout(3500);
+  velho.ok("sai só o marcador do ChatGPT", v.url() === url + "?utm_campaign=folheto#inicio", v.url());
+  const cor = () => v.evaluate(() => { const x = Object.assign(document.createElement("canvas"), { width: 32, height: 32 }).getContext("2d"); x.drawImage(document.querySelector("#quadro"), 0, 0, 32, 32); return [...x.getImageData(0, 0, 32, 32).data]; });
+  const vai = async f => { await v.evaluate(f => { const e = document.querySelector("#inicio"); scrollTo({ top: (e.offsetHeight - innerHeight) * f, behavior: "instant" }); }, f); await v.waitForTimeout(2000); return cor(); };
+  const q1 = await vai(.3), q2 = await vai(.9);
+  velho.ok("tablet sem AVIF: filme anda", q1.reduce((s, x, i) => s + Math.abs(x - q2[i]), 0) / q1.length > 5);
+  for (const s of ["#destaques", "#diferenciais", "#ambiente", "#depoimentos", ".final"]) { await v.evaluate(s => document.querySelector(s).scrollIntoView({ behavior: "instant" }), s); await v.waitForTimeout(700); }
+  velho.ok("tablet sem AVIF: nenhuma imagem quebrada", await v.evaluate(() => [...document.images].every(i => !i.complete || i.naturalWidth > 0)));
+  if (!CASA.pedefacil) { await v.evaluate(() => scrollTo(0, 0)); await v.waitForTimeout(500); await v.locator(".capa [data-pedido]").click(); const abriu = await v.isVisible("#d-pedido"); await v.click("[data-fecha]"); velho.ok("tablet antigo: aviso abre e fecha", abriu && !await v.isVisible("#d-pedido")); }
+  velho.ok("tablet antigo: sem erro de JavaScript", !velho.erros.length, velho.erros.slice(0, 3).join(" | ")); await velho.c.close();
   const parado = await abre(b, "1366x768", { reducedMotion: "reduce" }); await parado.p.goto(url); await parado.p.waitForTimeout(800);
   parado.ok("movimento reduzido respeitado", await parado.p.isVisible(".mover") && await parado.p.locator("video").count() === 0); await parado.c.close();
 }

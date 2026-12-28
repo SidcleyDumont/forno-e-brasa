@@ -13,8 +13,12 @@ const citados = [...html.matchAll(/(?:src|srcset|href)="((?:img|f|fontes)\/[^"]+
   .concat([...css.matchAll(/url\((fontes\/[^)]+)\)/g)].map(m => m[1]), casa.destaques.map(i => "img/" + i.foto), ["f/entrada-p.mp4", "f/entrada-h.mp4", "404.html", "robots.txt"]);
 for (const l of ["p", "h"]) for (let n = 1; n <= 96; n++) citados.push(`f/${l}${String(n).padStart(2, "0")}.avif`);
 ok("todos os arquivos citados existem", citados.every(existe), citados.filter(f => !existe(f)).join(", "));
-const sobra = fs.readdirSync(path.join(RAIZ, "img")).filter(f => !(html + le("config.js") + le("404.html")).includes(f));
+const sobra = fs.readdirSync(path.join(RAIZ, "img")).filter(f => !f.endsWith(".webp") && !(html + le("config.js") + le("404.html")).includes(f));
 if (sobra.length) console.log("AVISO fotos sem uso em site/img: " + sobra.join(", "));
+const avifs = ["f", "img"].flatMap(d => fs.readdirSync(path.join(RAIZ, d)).filter(f => f.endsWith(".avif")).map(f => d + "/" + f));
+ok("toda foto AVIF tem reserva em WebP", avifs.every(f => existe(f.replace(".avif", ".webp"))), avifs.filter(f => !existe(f.replace(".avif", ".webp"))).join(", "));
+const oficial = (/rel="canonical" href="([^"]+)"/.exec(html) || [])[1];
+ok("endereço oficial e compartilhamento apontam para o mesmo site", html.includes(`og:url" content="${oficial}"`) && html.includes(`og:image" content="${oficial}img/compartilhar.jpg"`));
 ok("vitrine sem preço e sem cardápio", !casa.cardapio && casa.destaques.every(d => d.nome && d.texto && !("preco" in d) && !("tamanhos" in d)));
 ok("sem carrinho nem formulário de pedido", !/carrinho|data-add|<form|localStorage\.setItem\("carr/i.test(html + le("app.js")));
 const url = casa.pedefacil || "";

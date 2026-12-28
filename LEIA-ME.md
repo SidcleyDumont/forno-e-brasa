@@ -5,7 +5,7 @@ Este site apresenta a casa. Cardápio, preços, carrinho e pedidos ficam no Pede
 ## Ligar ao PedeFácil
 Em `site/config.js`, preencha `pedefacil` com o endereço do cardápio da casa, começando com `https://`. Todos os botões "FAZER MEU PEDIDO" passam a abrir esse endereço. Vazio, eles mostram um aviso de integração pendente.
 
-Hoje o endereço é de uma loja de testes, só para validação técnica, e `pedidoTeste: true` faz o rodapé avisar isso. Ao colocar o endereço da própria casa, mude para `pedidoTeste: false`.
+Para validar com uma loja de testes, use `pedidoTeste: true`: o rodapé avisa. Com o endereço da própria casa, deixe `false`.
 
 ## Trocar para um cliente real
 Abra `site/config.js`. É o único arquivo de dados:
@@ -23,7 +23,7 @@ Também em `site/index.html`: troque o `<title>`, a descrição, o endereço do 
 Fotos ficam em `site/img`. Pode usar .jpg, .webp ou .avif, basta escrever o nome no config.js.
 O filme de abertura são os quadros em `site/f`: p01 a p96 (pizza) e h01 a h96 (hambúrguer), 9,6 quadros por segundo.
 A entrada toca os 3 primeiros segundos em vídeo: `site/f/entrada-p.mp4` (pizza) e `site/f/entrada-h.mp4` (hambúrguer, só em tela larga). Ao trocar o filme, troque os quadros e esses dois vídeos juntos.
-O formato .avif abre em iPhone com iOS 16 ou mais novo e em Android com Chrome atualizado.
+Cada imagem .avif tem uma cópia .webp com o mesmo nome, usada por aparelhos que não abrem AVIF (iPad e iPhone com iOS 15 ou anterior, Android antigo). Ao trocar uma imagem .avif, troque também a .webp.
 
 ## Publicar
 O projeto da Vercel usa a pasta `site`, sem etapa de build. Cada branch gera um endereço de teste; a branch `main` é a produção.
